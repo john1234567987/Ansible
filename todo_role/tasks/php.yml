@@ -1,0 +1,33 @@
+---
+- name: Ensure system packages are up to date
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+
+- name: Install PHP 8.1 and common modules
+  ansible.builtin.dnf:
+    name:
+      - php-cli
+      - php-fpm
+      - php-mysqlnd
+      - php-xml
+      - php-mbstring
+      - php-curl
+      - php-json
+      - php-common
+      - php-opcache
+    state: present
+
+- name: Check PHP version
+  ansible.builtin.command: php -v
+  register: php_version
+
+- name: Show PHP version
+  ansible.builtin.debug:
+    msg: "{{ php_version.stdout }}"
+
+- name: Enable and start PHP-FPM
+  ansible.builtin.service:
+    name: php-fpm
+    state: started
+    enabled: yes

@@ -1,0 +1,14 @@
+---
+# defaults file for todo_role
+aws_access_key: "{{ access_key }}"
+aws_secret_key: "{{ secret_key }}"
+db_host: localhost
+db_user: root
+db_pass: "{{ db_password }}" 
+db_name: mydatabase
+table_name: mytable
+bucket_name: todo-list-1987
+s3_path: /dev/
+local_dir: /home/ec2-user/todo-app/
+aws_region: eu-west-2
+NGINX_CONF: /etc/nginx/nginx.conf

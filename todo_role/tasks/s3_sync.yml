@@ -1,0 +1,28 @@
+---
+- name: Ensure AWS CLI is installed
+  ansible.builtin.yum:
+    name: awscli
+    state: present
+
+- name: Create local directory with correct permissions
+  ansible.builtin.file:
+    path: "{{ local_dir }}"
+    state: directory
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+    mode: '0755'
+
+- name: Install boto3 and botocore on target host
+  ansible.builtin.pip:
+    name:
+      - boto3
+      - botocore
+    executable: pip3
+
+- name: Sync S3 bucket folder to remote directory
+  ansible.builtin.command: >
+    aws s3 sync s3://{{ bucket_name }}/{{ s3_path }}/ {{ local_dir }}
+  environment:
+    AWS_ACCESS_KEY_ID: "{{ aws_access_key }}"
+    AWS_SECRET_ACCESS_KEY: "{{ aws_secret_key }}"
+    AWS_DEFAULT_REGION: "{{ aws_region }}"

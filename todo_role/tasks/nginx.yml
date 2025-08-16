@@ -1,0 +1,36 @@
+---
+- name: Ensure Nginx is installed
+  yum:
+    name: nginx
+    state: present
+  register: nginx_install
+
+- name: Enable and start Nginx service
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: yes
+  when: nginx_install is changed
+
+- name: Download new nginx.conf from S3
+  ansible.builtin.command: >
+    aws s3 cp s3://{{ bucket_name }}{{ s3_path }}nginx.conf {{ NGINX_CONF }} --region {{ aws_region }}
+  register: download_conf
+  changed_when: "'downloaded' in download_conf.stdout or download_conf.rc == 0"
+  failed_when: download_conf.rc != 0
+
+- name: Show S3 bucket contents
+  debug:
+    var: download_conf.stdout_lines
+
+- name: Test Nginx configuration
+  ansible.builtin.command: nginx -t
+  register: nginx_test
+  failed_when: nginx_test.rc != 0
+  changed_when: false
+
+- name: Restart Nginx if configuration test succeeded
+  ansible.builtin.service:
+    name: nginx
+    state: restarted
+  when: nginx_test.rc == 0
